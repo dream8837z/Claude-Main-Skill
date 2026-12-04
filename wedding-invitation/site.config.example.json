@@ -52,7 +52,8 @@
       "parking": [
         "주차 공간이 넉넉하지 않으니 가급적 대중교통을 이용해 주시기 바랍니다."
       ]
-    }
+    },
+    "mapCredit": ""
   },
   "verses": {
     "opening": {
@@ -103,8 +104,5 @@
   "photos": {
     "hero": "",
     "order": []
-  },
-  "draft": {
-    "showEmptySlots": true
   }
 }
