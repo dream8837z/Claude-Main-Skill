@@ -8,3 +8,7 @@ compatibility_date = "2026-06-01"
 [[kv_namespaces]]
 binding = "INVITE_KV"
 id = "your-kv-namespace-id"
+
+# Music ids the owner may choose from (must match music.tracks in the site config).
+[vars]
+BGM_IDS = "hymn-604,grace,gratitude"

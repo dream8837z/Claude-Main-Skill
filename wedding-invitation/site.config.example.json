@@ -3,10 +3,27 @@
     "url": "https://example.pages.dev",
     "noindex": true
   },
-  "order": ["bride", "groom"],
+  "order": [
+    "bride",
+    "groom"
+  ],
   "couple": {
-    "bride": { "name": "홍길순", "given": "길순", "english": "Gilsoon", "father": "홍아버지", "mother": "김어머니", "relation": "장녀" },
-    "groom": { "name": "김철수", "given": "철수", "english": "Cheolsu", "father": "김아버지", "mother": "이어머니", "relation": "차남" }
+    "bride": {
+      "name": "홍길순",
+      "given": "길순",
+      "english": "Gilsoon",
+      "father": "홍아버지",
+      "mother": "김어머니",
+      "relation": "장녀"
+    },
+    "groom": {
+      "name": "김철수",
+      "given": "철수",
+      "english": "Cheolsu",
+      "father": "김아버지",
+      "mother": "이어머니",
+      "relation": "차남"
+    }
   },
   "event": {
     "datetime": "2030-05-18T12:00:00+09:00",
@@ -18,20 +35,42 @@
     "denomination": "대한예수교장로회",
     "hall": "",
     "address": "서울특별시 ○○구 ○○로 00",
+    "postalCode": "00000",
     "lat": 37.5665,
     "lng": 126.978,
     "phone": "",
+    "naverPlaceId": "",
+    "kakaoPlaceId": "",
     "transport": {
-      "subway": ["2호선 ○○역 0번 출구에서 도보 0분"],
-      "bus": ["○○ 정류장 하차 (000, 0000)"],
-      "parking": "교회 주차장 이용 가능"
+      "subway": [
+        "2호선 ○○역 0번 출구에서 도보 약 0분"
+      ],
+      "bus": [
+        "○○ 정류장 하차",
+        "간선 000 · 지선 0000"
+      ],
+      "parking": [
+        "주차 공간이 넉넉하지 않으니 가급적 대중교통을 이용해 주시기 바랍니다."
+      ]
     }
   },
   "verses": {
-    "opening": { "text": "오직 나와 내 집은 여호와를 섬기겠노라", "ref": "여호수아 24:15" },
-    "greeting": { "text": "여호와께서 집을 세우지 아니하시면 세우는 자의 수고가 헛되며", "ref": "시편 127:1" },
-    "film": { "text": "세 겹 줄은 쉽게 끊어지지 아니하느니라", "ref": "전도서 4:12" },
-    "closing": { "text": "이 모든 것 위에 사랑을 더하라 이는 온전하게 매는 띠니라", "ref": "골로새서 3:14" }
+    "opening": {
+      "text": "오직 나와 내 집은 여호와를 섬기겠노라",
+      "ref": "여호수아 24:15"
+    },
+    "greeting": {
+      "text": "여호와께서 집을 세우지 아니하시면 세우는 자의 수고가 헛되며",
+      "ref": "시편 127:1"
+    },
+    "film": {
+      "text": "세 겹 줄은 쉽게 끊어지지 아니하느니라",
+      "ref": "전도서 4:12"
+    },
+    "closing": {
+      "text": "이 모든 것 위에 사랑을 더하라 이는 온전하게 매는 띠니라",
+      "ref": "골로새서 3:14"
+    }
   },
   "greeting": [
     "하나님의 은혜 가운데 자라온 두 사람이",
@@ -44,10 +83,28 @@
   "music": {
     "default": "hymn-604",
     "tracks": [
-      { "id": "hymn-604", "title": "찬송가 604장 완전한 사랑", "file": "hymn-604.mp3" },
-      { "id": "grace", "title": "오케스트라 창작곡 A Moment of Grace", "file": "grace.mp3" },
-      { "id": "gratitude", "title": "오케스트라 창작곡 Radiant Gratitude", "file": "gratitude.mp3" }
+      {
+        "id": "hymn-604",
+        "title": "찬송가 604장 완전한 사랑",
+        "file": "hymn-604.mp3"
+      },
+      {
+        "id": "grace",
+        "title": "오케스트라 창작곡 A Moment of Grace",
+        "file": "grace.mp3"
+      },
+      {
+        "id": "gratitude",
+        "title": "오케스트라 창작곡 Radiant Gratitude",
+        "file": "gratitude.mp3"
+      }
     ]
   },
-  "photos": { "hero": "", "order": [] }
+  "photos": {
+    "hero": "",
+    "order": []
+  },
+  "draft": {
+    "showEmptySlots": true
+  }
 }

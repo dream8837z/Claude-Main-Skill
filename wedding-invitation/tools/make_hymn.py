@@ -34,6 +34,8 @@ from pathlib import Path
 import mido
 import numpy as np
 
+from audio_master import master
+
 TICKS = 480
 SOUNDFONTS = [
     "/usr/share/sounds/sf3/MuseScore_General_Full.sf3",
@@ -236,10 +238,10 @@ class Arrangement:
 
         # intro: the hymn's last phrase, hushed
         length = total - intro_from
-        for part, voice_name, vel in (("violins", "S", 52), ("violas", "A", 46), ("cellos", "T", 46), ("cellos", "B", 48)):
+        for part, voice_name, vel in (("violins", "S", 78), ("violas", "A", 68), ("cellos", "T", 68), ("cellos", "B", 70)):
             self.play_voice(part, voice_name, at, vel, lo=intro_from)
-            self.swell(part, at, at + length, 58, 92)
-        self.harp(at, intro_from, total, 58)
+            self.swell(part, at, at + length, 88, 110)
+        self.harp(at, intro_from, total, 78)
         self.tempo(at + length - 2, bpm * 0.84)
         at += length + 1.0
         self.tempo(at - 0.5, bpm)
@@ -250,48 +252,48 @@ class Arrangement:
                     self.swell(part, start + a, start + b, low, high)
 
         # verse 1: oboe sings, strings cushion
-        self.play_voice("oboe", "S", at, 74)
-        self.play_voice("violas", "A", at, 44)
-        self.play_voice("cellos", "T", at, 44)
-        self.play_voice("cellos", "B", at, 48)
-        self.harp(at, 0, total, 60)
-        phrase_swells(["oboe"], at, 78, 112)
-        phrase_swells(["violas", "cellos"], at, 52, 84)
+        self.play_voice("oboe", "S", at, 82)
+        self.play_voice("violas", "A", at, 72)
+        self.play_voice("cellos", "T", at, 72)
+        self.play_voice("cellos", "B", at, 76)
+        self.harp(at, 0, total, 80)
+        phrase_swells(["oboe"], at, 96, 114)
+        phrase_swells(["violas", "cellos"], at, 88, 108)
         self.tempo(at + total - 2, bpm * 0.9)
         at += total + 0.75
         self.tempo(at - 0.25, bpm * 1.02)
 
         # verse 2: the string choir, horn on the tenor, flute echoing the second half
-        self.play_voice("violins", "S", at, 70)
-        self.play_voice("violas", "A", at, 60)
-        self.play_voice("cellos", "T", at, 60)
-        self.play_voice("horn", "T", at, 46)
-        self.play_voice("cellos", "B", at, 62)
-        self.play_voice("basses", "B", at, 56, transpose=-12)
-        self.play_voice("flute", "S", at + total / 2, 58, transpose=12, lo=total / 2)
+        self.play_voice("violins", "S", at, 92)
+        self.play_voice("violas", "A", at, 76)
+        self.play_voice("cellos", "T", at, 76)
+        self.play_voice("horn", "T", at, 58)
+        self.play_voice("cellos", "B", at, 78)
+        self.play_voice("basses", "B", at, 66, transpose=-12)
+        self.play_voice("flute", "S", at + total / 2, 68, transpose=12, lo=total / 2)
         self.harp(at, 0, total, 64)
-        phrase_swells(["violins", "violas", "cellos", "basses"], at, 68, 108)
-        phrase_swells(["horn", "flute"], at, 60, 96)
+        phrase_swells(["violins", "violas", "cellos", "basses"], at, 102, 122)
+        phrase_swells(["horn", "flute"], at, 84, 104)
         self.tempo(at + total - 2, bpm * 0.9)
         at += total + 0.75
         self.tempo(at - 0.25, bpm * 0.98)
 
         # verse 3: full orchestra, broad
-        self.play_voice("violins", "S", at, 86)
-        self.play_voice("violins", "S", at, 74, transpose=12)
+        self.play_voice("violins", "S", at, 80)
+        self.play_voice("violins", "S", at, 66, transpose=12)
         self.play_voice("flute", "S", at, 70, transpose=12)
         self.play_voice("oboe", "A", at, 60)
         self.play_voice("violas", "A", at, 74)
         self.play_voice("horn", "A", at, 62)
         self.play_voice("cellos", "T", at, 74)
         self.play_voice("horn", "T", at, 64)
-        self.play_voice("cellos", "B", at, 76)
-        self.play_voice("basses", "B", at, 72, transpose=-12)
+        self.play_voice("cellos", "B", at, 70)
+        self.play_voice("basses", "B", at, 64, transpose=-12)
         for voice_name in ("S", "A", "T", "B"):
             self.play_voice("organ", voice_name, at, 50)
         self.harp(at, 0, total, 70, pattern="roll")
-        phrase_swells(["violins", "violas", "cellos", "basses"], at, 84, 124)
-        phrase_swells(["horn", "flute", "oboe", "organ"], at, 72, 112)
+        phrase_swells(["violins", "violas", "cellos", "basses"], at, 100, 120)
+        phrase_swells(["horn", "flute", "oboe", "organ"], at, 88, 108)
         last_phrase = phrases[-2]
         self.roll_timpani(at + last_phrase - 2, 2, dominant, 36, 70)
         self.note("timpani", at + last_phrase, 2, tonic - 12, 78, legato=False)
@@ -381,6 +383,7 @@ def main() -> int:
     parser.add_argument("--soundfont", type=Path)
     parser.add_argument("--keep-midi", type=Path, help="also save the orchestrated MIDI here")
     parser.add_argument("--wet", type=float, default=0.3, help="reverb amount (0-1)")
+    parser.add_argument("--lufs", type=float, default=-16.0, help="integrated loudness of the MP3")
     args = parser.parse_args()
 
     for tool in ("fluidsynth", "ffmpeg"):
@@ -416,13 +419,17 @@ def main() -> int:
             f"[dry][wet]amix=inputs=2:weights='1 {args.wet}':normalize=0,"
             f"highpass=f=28,equalizer=f=280:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.4:g=-1,"
             f"atrim=0:{total:.2f},afade=t=in:st=0:d=0.4,afade=t=out:st={total - 3.2:.2f}:d=3.2,"
-            f"loudnorm=I=-16:TP=-1.5:LRA=14,aresample=44100[out]"
+            f"aresample=44100[out]"
         )
-        suffix = args.out.suffix.lower()
-        codec = ["-c:a", "libmp3lame", "-b:a", "192k"] if suffix == ".mp3" else ["-c:a", "pcm_s16le"]
+        mix = tmp_path / "mix.wav"
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(dry), "-i", str(ir),
-             "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "2", *codec,
-             "-metadata", f"title={score.get('title', '')}", str(args.out)])
+             "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_s24le", str(mix)])
+        if args.out.suffix.lower() == ".mp3":
+            report = master(mix, args.out, lufs=args.lufs, title=score.get("title", ""))
+            print(f"loudness {report['after']['lufs']:.1f} LUFS, peak {report['after']['peak']:.1f} dBTP, "
+                  f"range {report['after']['range']:.1f} LU, limiter {'on' if report['limited'] else 'off'}")
+        else:
+            shutil.copyfile(mix, args.out)
     print(f"wrote {args.out} ({args.out.stat().st_size / 1e6:.2f} MB, about {total:.0f} s) using {soundfont.name}")
     return 0
 
