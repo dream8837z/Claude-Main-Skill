@@ -1,0 +1,14 @@
+# Copy to wrangler.toml and fill in your own project name and KV namespace id.
+# Cloudflare Pages project for the invitation (static site in dist/ + Pages Functions in functions/).
+name = "your-pages-project"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-06-01"
+
+# Owner-entered data (account numbers, contacts, music choice) lives here, not in the repository.
+[[kv_namespaces]]
+binding = "INVITE_KV"
+id = "your-kv-namespace-id"
+
+# Music ids the owner may choose from (must match music.tracks in the site config).
+[vars]
+BGM_IDS = "hymn-604,grace,gratitude"

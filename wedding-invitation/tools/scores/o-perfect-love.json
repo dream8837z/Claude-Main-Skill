@@ -1,0 +1,14 @@
+{
+  "title": "O Perfect Love (tune: O PERFECT LOVE / SANDRINGHAM)",
+  "composer": "Joseph Barnby (1838-1896), 1889 - public domain",
+  "source": "Four-part hymnal setting in E-flat major, 4/4, 16 bars",
+  "beatsPerBar": 4,
+  "tempo": 84,
+  "tonicMidi": 51,
+  "voices": {
+    "S": "Eb4:2 G4:1 Bb4:1 | Bb4:2 Bb4:2 | Bb4:1 Bb4:1 Eb5:1 D5:1 | D5:2 C5:2 | F4:2 G4:1 Ab4:1 | Bb4:2 G4:2 | Eb4:1 Eb4:1 G4:1 F4:1 | D4:4 | Eb4:2 G4:1 Bb4:1 | Bb4:2 Bb4:2 | Bb4:1 Bb4:1 Eb5:1 D5:1 | D5:2 C5:2 | C5:2 Bb4:1 Ab4:1 | G4:1 Bb4:1 Ab4:1 F4:1 | C4:2 D4:2 | Eb4:4",
+    "A": "Bb3:2 Eb4:1 Eb4:1 | D4:2 D4:2 | Eb4:1 Eb4:1 Eb4:1 Eb4:1 | Eb4:2 Eb4:2 | C4:2 D4:1 D4:1 | Eb4:2 D4:2 | C4:1 C4:1 C4:1 C4:1 | Bb3:4 | Bb3:2 Eb4:1 Eb4:1 | D4:2 D4:2 | Eb4:1 Eb4:1 G4:1 F4:1 | F4:2 Eb4:2 | Ab4:2 G4:1 F4:1 | Eb4:1 E4:1 F4:1 C4:1 | C4:2 Bb3:2 | Bb3:4",
+    "T": "G3:2 Bb3:1 Bb3:1 | Ab3:2 Ab3:2 | Bb3:1 G3:1 Ab3:1 Bb3:1 | Ab3:2 Ab3:2 | C4:2 Bb3:1 Bb3:1 | Bb3:2 B3:2 | C4:1 G3:1 Bb3:1 Ab3:1 | F3:4 | G3:2 Bb3:1 Bb3:1 | Ab3:2 Bb3:2 | Bb3:1 Bb3:1 B3:1 B3:1 | B3:2 C4:2 | C4:2 D4:1 D4:1 | Eb4:1 Db4:1 C4:1 Ab3:1 | Ab3:2 Ab3:2 | G3:4",
+    "B": "Eb3:2 Eb3:1 G3:1 | F3:2 F3:2 | G3:1 Eb3:1 F3:1 G3:1 | Ab3:2 Ab3:2 | Ab3:2 Ab3:1 Ab3:1 | G3:2 G3:2 | C3:1 C3:1 F2:1 F2:1 | Bb2:4 | Eb3:2 Eb3:1 G3:1 | F3:3 Ab3:1 | G3:1 G3:1 G3:1 G3:1 | Ab3:2 Ab3:2 | Ab2:2 Bb2:1 Bb2:1 | C3:1 G2:1 Ab2:1 Ab2:1 | Bb2:2 Bb2:2 | Eb3:4"
+  }
+}

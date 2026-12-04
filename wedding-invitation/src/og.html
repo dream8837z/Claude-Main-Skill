@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Link-preview card (800 x 400). Not published: tools/make_og.mjs photographs it into assets/img/og.jpg. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:800px;height:400px;overflow:hidden}
+body{
+  display:flex;background:#F3EEE2;color:#27322A;
+  font-family:"Invite Body","Noto Serif KR",serif;word-break:keep-all;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.photo{flex:none;width:{{#if og.photo}}336px{{else}}0{{/if}};height:400px;overflow:hidden;background:#EAE3D3}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:{{og.focus}}}
+.card{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}
+.card::before{content:"";position:absolute;inset:14px;border:1px solid rgba(39,50,42,.28)}
+.card::after{content:"";position:absolute;inset:20px;border:1px solid rgba(39,50,42,.12)}
+.eyebrow{font-family:"Invite Caps",Georgia,serif;font-weight:500;font-size:13px;letter-spacing:.36em;text-indent:.36em;text-transform:uppercase;color:#55604A}
+.names{margin-top:22px;display:flex;align-items:baseline;justify-content:center;gap:18px;font-family:"Invite Display","Invite Body",serif;font-size:46px;line-height:1.2;letter-spacing:.2em;white-space:nowrap}
+.names span{margin-right:-.2em}
+.names i{font-family:"Invite Latin",Georgia,serif;font-style:italic;font-weight:500;font-size:32px;letter-spacing:0;color:#85592F}
+.rule{width:1px;height:26px;background:rgba(39,50,42,.3);margin:22px 0 18px}
+.en{font-family:"Invite Latin",Georgia,serif;font-style:italic;font-weight:500;font-size:23px;line-height:1.2}
+.when{margin-top:12px;font-size:18px;line-height:1.7;letter-spacing:.03em}
+.when span{display:block}
+</style>
+</head>
+<body>
+{{#if og.photo}}<div class="photo"><img src="{{og.photo}}" alt=""></div>
+{{/if}}<div class="card">
+  <p class="eyebrow">The Wedding Service</p>
+  <p class="names"><span>{{first.name}}</span><i>&amp;</i><span>{{second.name}}</span></p>
+  <div class="rule"></div>
+  <p class="en">{{event.english}}</p>
+  <p class="when"><span>{{event.dateText}}</span><span>{{venue.full}}</span></p>
+</div>
+</body>
+</html>
