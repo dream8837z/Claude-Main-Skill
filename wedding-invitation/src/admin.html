@@ -22,7 +22,7 @@
     <h1 class="title">청첩장 정보 입력</h1>
     <div class="orn" aria-hidden="true"><i></i></div>
     <p class="lead">
-      <span>계좌번호·연락처·배경음악을 두 분이 직접 적는 곳입니다.</span>
+      <span>계좌번호·연락처·배경음악을 적는 곳입니다.</span>
       <span>‘저장’을 누르면 청첩장에 바로 반영됩니다.</span>
     </p>
   </header>
@@ -39,7 +39,7 @@
   <!-- no key, or the key was refused -->
   <section class="view" id="view-key" hidden>
     <form class="panel" id="key-form" novalidate autocomplete="off">
-      <h2 class="panel__title">관리용 열쇠</h2>
+      <h2 class="panel__title">두 분만 들어오실 수 있습니다</h2>
       <p class="note">전해 드린 관리용 링크를 열면 바로 들어오실 수 있습니다. 링크가 없을 때에는 아래에 열쇠를 직접 넣어 주세요.</p>
       <p class="alert" id="key-message" role="alert" hidden></p>
       <div class="stack">
@@ -108,11 +108,11 @@
     </fieldset>
 
     <div class="savebar" id="savebar">
-      <div class="savebar__note" id="save-note" role="status" aria-live="polite" hidden>
-        <p class="savebar__msg" id="save-msg"></p>
-        <a class="btn btn--small savebar__link" id="view-link" href="/" target="_blank" rel="noopener noreferrer" hidden>청첩장에서 확인하기</a>
+      <p class="savebar__msg" id="save-msg" role="status" aria-live="polite" hidden></p>
+      <div class="savebar__actions">
+        <a class="btn savebar__link" id="view-link" href="/" target="_blank" rel="noopener noreferrer" hidden>청첩장에서 확인하기</a>
+        <button class="btn btn--ink savebar__save" id="save" type="button">저장</button>
       </div>
-      <button class="btn btn--ink btn--block" id="save" type="button">저장</button>
     </div>
   </form>
 

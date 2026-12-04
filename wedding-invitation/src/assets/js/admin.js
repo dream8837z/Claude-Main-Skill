@@ -83,7 +83,7 @@
     musicNote: $('music-note'),
     tracks: $('tracks'),
     logout: $('logout'),
-    saveNote: $('save-note'),
+    savebar: $('savebar'),
     saveMsg: $('save-msg'),
     viewLink: $('view-link'),
     save: $('save'),
@@ -644,7 +644,7 @@
     }
 
     // 2) contacts: the couple, then the parents folded away
-    const contactCard = groupCard('전화번호', '');
+    const contactCard = el('div', { class: 'group group--plain' });
     const couple = site.order.map((side) => buildContactRow(WORDS[side].self, site.people[side].name, false));
     for (const row of couple) contactCard.append(row.els.root);
     const parents = el('details', { class: 'more', id: 'parents' }, el('summary', { text: '부모님 연락처도 넣기' }));
@@ -886,7 +886,7 @@
   }
 
   function renderHints(row) {
-    const hints = hintsFor(row);
+    const hints = row.els.error.hidden ? hintsFor(row) : []; // the server's message replaces the gentle hint
     row.els.hint.replaceChildren(...hints.map((line) => el('span', { text: line })));
     row.els.hint.hidden = hints.length === 0;
   }
@@ -917,6 +917,7 @@
     row.els.error.hidden = false;
     const control = controlFor(row, message);
     if (control) control.setAttribute('aria-invalid', 'true');
+    renderHints(row);
   }
 
   /** Which field a server message is about (falls back to the number field). */
@@ -1000,15 +1001,15 @@
   function setNote(kind, message, iso) {
     state.note = kind;
     const tone = kind === 'invalid' || kind === 'failed' ? 'error' : kind;
-    dom.saveNote.className = tone ? 'savebar__note is-' + tone : 'savebar__note';
+    dom.savebar.className = tone ? 'savebar is-' + tone : 'savebar';
     dom.saveMsg.replaceChildren();
-    if (message) dom.saveMsg.append(message);
+    if (message) dom.saveMsg.append(el('span', { text: message }));
     if (kind === 'success' && iso) {
       const label = formatTime(iso, false);
       if (label) dom.saveMsg.append(' ', el('time', { datetime: iso, text: label }));
     }
+    dom.saveMsg.hidden = !kind;
     dom.viewLink.hidden = kind !== 'success';
-    dom.saveNote.hidden = !kind;
     dom.save.textContent = kind === 'failed' ? '다시 저장' : '저장';
   }
 

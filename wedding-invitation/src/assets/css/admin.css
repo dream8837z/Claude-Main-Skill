@@ -74,7 +74,7 @@ button{cursor:pointer}
 .orn::before,.orn::after{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
 .orn i{display:block;width:5px;height:5px;border:1px solid currentColor;transform:rotate(45deg)}
 .lead{margin-top:20px;font-size:15.5px;line-height:1.75;color:var(--ink)}
-.lead span{display:block}
+.lead span{display:block;text-wrap:balance}
 
 /* ---------- shared text ---------- */
 .note{font-size:14.5px;line-height:1.75;color:var(--ink-2)}
@@ -195,6 +195,9 @@ button{cursor:pointer}
 }
 .group__title small{font-family:var(--f-caps);font-weight:500;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-2)}
 
+.group--plain{padding-top:0}
+.group--plain > .row:first-child{border-top:0}
+
 /* one person */
 .row{padding:16px 0 10px;border-top:1px solid var(--hair-soft);scroll-margin-top:20px}
 .row__who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-weight:400;font-size:15px;line-height:1.6;color:var(--ink-2)}
@@ -281,15 +284,16 @@ button{cursor:pointer}
   background-color:var(--paper);background-image:var(--grain);
   border-top:1px solid var(--hair-soft);box-shadow:0 -12px 24px -16px rgba(60,50,30,.45);
 }
-.savebar__note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}
-.savebar__msg{position:relative;flex:1 1 auto;min-width:0;padding-left:16px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.savebar__msg{position:relative;margin-bottom:10px;padding-left:16px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
 .savebar__msg::before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--gilt)}
-.savebar__msg time{display:inline-block;margin-left:4px;font-weight:400;color:var(--ink-2)}
-.savebar__link{flex:none}
+.savebar__msg time{display:inline-block;margin-left:6px;font-size:14px;font-weight:400;color:var(--ink-2)}
+.savebar__actions{display:flex;gap:10px}
+.savebar__save{flex:1 1 0;min-width:0}
+.savebar__link{flex:1.5 1 0;min-width:0;min-height:56px;padding:0 10px;background:var(--paper-hi);font-size:15px;letter-spacing:.02em}
+.is-success .savebar__save{padding:0 12px}
 .is-error .savebar__msg{color:var(--brick);font-weight:500}
 .is-error .savebar__msg::before{background:var(--brick)}
 .is-success .savebar__msg{padding-left:30px;font-size:16px;font-weight:700;color:var(--ink)}
-.is-success .savebar__msg time{font-size:14px}
 .is-success .savebar__msg::before{left:0;top:.2em;width:20px;height:20px;background:var(--forest)}
 .is-success .savebar__msg::after{
   content:"";position:absolute;left:7px;top:calc(.2em + 4px);width:5px;height:9px;
