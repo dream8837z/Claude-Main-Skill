@@ -9,7 +9,7 @@
     "dev": "npm run build && wrangler pages dev dist --ip 127.0.0.1 --port 8788",
     "test": "node --test tests/api.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
-    "deploy": "npm run build && wrangler pages deploy dist --branch main --commit-dirty=true"
+    "deploy": "npm run build && node tools/deploy_kv.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

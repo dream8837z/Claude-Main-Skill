@@ -18,6 +18,7 @@ name live in git-ignored places: `private/`, `wrangler.toml`, `dist/`.
 | `tools/build_fonts.py` | Subsets the four font families to the page's own text (plus the common Hangul syllables, in a file fetched only when needed) |
 | `tools/make_og.mjs`, `src/og.html` | The 800x400 link-preview card (hero photo and names), drawn locally with a headless Chromium |
 | `tools/make_hymn.py` | Orchestral render of a four-part hymn score (`tools/scores/`) |
+| `tools/deploy_kv.mjs`, `server/worker.mjs` | Publishes `dist/` (files kept in the KV namespace, served by one worker with the API) |
 | `tools/audio_master.py` | Brings any music file to one loudness |
 | `tools/make_map.py` | Location sketch (SVG) from an OpenStreetMap extract; the build shows `private/map.svg` |
 | `tools/process_photos.py`, `tools/make_video.py` | Gallery images and the photo film |
