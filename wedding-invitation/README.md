@@ -14,10 +14,12 @@ name live in git-ignored places: `private/`, `wrangler.toml`, `dist/`.
 | --- | --- |
 | `src/` | Page templates, styles and scripts (no personal text) |
 | `functions/api/`, `server/` | `GET /api/info` (guests) and `GET/PUT /api/admin` (owner key required) |
-| `tools/build.mjs` | Renders `dist/` from the site config, subsets fonts, makes the link-preview image |
+| `tools/build.mjs` | Renders `dist/` from the site config; runs the three tools below |
+| `tools/build_fonts.py` | Subsets the four font families to the page's own text (plus the common Hangul syllables, in a file fetched only when needed) |
+| `tools/make_og.mjs`, `src/og.html` | The 800x400 link-preview card (hero photo and names), drawn locally with a headless Chromium |
 | `tools/make_hymn.py` | Orchestral render of a four-part hymn score (`tools/scores/`) |
 | `tools/audio_master.py` | Brings any music file to one loudness |
-| `tools/make_map.py` | Location sketch (SVG) from an OpenStreetMap extract |
+| `tools/make_map.py` | Location sketch (SVG) from an OpenStreetMap extract; the build shows `private/map.svg` |
 | `tools/process_photos.py`, `tools/make_video.py` | Gallery images and the photo film |
 | `assets/audio/` | The background-music choices |
 | `site.config.example.json`, `wrangler.example.toml` | Copy to `private/site.config.json` and `wrangler.toml` |
@@ -30,7 +32,8 @@ npm install                           # once
 npm run build                         # private/site.config.json -> dist/
 npm run dev                           # local preview on http://127.0.0.1:8788
 npm test                              # API unit tests
-npm run test:e2e                      # browser checks against the local preview
+npm run test:e2e                      # guest page in a phone-sized browser (starts its own preview)
+BASE_URL=http://127.0.0.1:8788 node tests/admin.e2e.mjs   # owner page, against a running preview
 npm run deploy                        # build and publish to Cloudflare Pages
 ```
 
@@ -40,12 +43,49 @@ Put the photos in `private/photos/` (jpg, png, webp or heic), then:
 
 ```bash
 python3 tools/make_video.py --photos private/photos --config private/site.config.json \
-  --music assets/audio/hymn-604.mp3 --out private/video/invitation.mp4 --poster private/video/poster.jpg
+  --music assets/audio/hymn-604.mp3 --music-end 60 \
+  --out private/video/invitation.mp4 --poster private/video/poster.jpg
 npm run deploy
 ```
 
+A part without content is left out of the page: no film file, no film section; no photos, no
+gallery; no saved account numbers, no gift section.
+
 Photos are used exactly as they are (crop, slow zoom and dissolves only) and are processed on
-this machine; nothing is uploaded to an image service.
+this machine; nothing is uploaded to an image service. Every word on the cards (names, date,
+church, verses) is read from the site config.
+
+Film: title card with olive branches, opening verse, the photos with the `verses.film` card
+half-way, ending card with the date, the church and the closing verse. Output is 1080x1350,
+30 fps, H.264 + AAC with faststart, about -16 LUFS, kept under 23 MB. The poster is a still of
+the `photos.hero` photo (or `--poster-photo NAME`), under 200 kB.
+
+| Option | What it does |
+| --- | --- |
+| `--music-end S` | The film ends at second `S` of the music (the hymn's first verse closes at 60, the second at 105.3); the time per photo follows from it |
+| `--duration S` | Sets the film length directly instead |
+| `--preview` | Half size, 15 fps, fast: for a quick look |
+| `--stills DIR` | Writes PNG frames instead of a film; `--at 3,12.5` picks the times, `--at framing` gives the first and last clear frame of every photo |
+| `--style FILE` | JSON overriding any key of `DEFAULT_STYLE` in the tool (type sizes, colours, timing) |
+| `--report FILE` | Layout decisions and measurements as JSON |
+
+Framing. A crop keeps every face the detector finds, starts from the top of a tall photo and
+never moves far down from there, so a head the detector missed is not cut off. Check with
+`--stills DIR --at framing`. Where that is not enough, name the point the crop must keep
+(x then y, 0 to 1 from the top-left corner), either in `private/photos/focus.json` or in the
+config:
+
+```json
+"photos": {
+  "focus":     { "IMG_0001.jpg": [0.5, 0.2] },
+  "overrides": { "IMG_0002.jpg": { "fit": "paper" } }
+}
+```
+
+`fit` is `cover` (fill the frame), `contain` (whole photo over a blurred copy of itself) or
+`paper` (whole photo, smaller, mounted on the paper background). A photo too small to fill
+the frame without being enlarged is mounted on the paper automatically; use `"fit": "paper"`
+for any other picture that looks soft when it fills the frame.
 
 ## The owner's page
 

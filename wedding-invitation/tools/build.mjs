@@ -11,10 +11,13 @@
 //   private/photos/            -> gallery + hero photo   (override: INVITE_PHOTOS_DIR)
 //   private/video/invitation.mp4 (+ poster.jpg)          (override: INVITE_VIDEO_DIR)
 //   assets/audio/*.mp3         -> background music       (override: INVITE_AUDIO_DIR)
-//   src/assets/img/map.svg     -> the drawn map (a built-in placeholder is used without it)
+//   private/map.svg            -> the location sketch       (override: INVITE_MAP_FILE)
 //   .cache/fonts/              -> font sources (python3 tools/fetch_fonts.py)
 //
-// Node 22, built-in modules only. Spawns python3 for photos and font subsetting.
+// A part that has no content (no photos, no film, no map, no music) is left out of the page.
+//
+// Node 22, built-in modules only. Spawns python3 for photos and font subsetting, and uses a local
+// Chromium (Playwright, when installed) to draw the link-preview image.
 
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -38,6 +41,8 @@ const SIDE_TEXT = {
   groom: { role: '신랑', group: '신랑측', en: 'GROOM' },
 };
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+// Wording that would make a finished invitation read like a draft.
+const PROVISIONAL = /예정|\(안\)|시안|준비\s*중|TBD|coming soon|placeholder|lorem ipsum|Plate\s+[IVX]+\b/i;
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
   'October', 'November', 'December'];
 const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -205,6 +210,7 @@ export function validateConfig(config) {
     if (text(venue[key]) && !/^\d+$/.test(text(venue[key]))) problems.push(`venue.${key} must be digits only (or empty)`);
   }
   if (venue.transport !== undefined && !isObject(venue.transport)) problems.push('venue.transport must be an object');
+  if (venue.mapCredit !== undefined && typeof venue.mapCredit !== 'string') problems.push('venue.mapCredit must be a text');
 
   for (const key of ['opening', 'closing']) {
     need(`verses.${key}.text`);
@@ -601,29 +607,32 @@ function svgSize(file) {
 
 /** Rows of thumbnails that keep every photo's own proportions (no cropping, no layout shift). */
 function galleryRows(photos, url) {
-  const rows = [];
-  let row = [];
-  let sum = 0;
-  const flush = () => {
-    if (row.length) rows.push({ items: row, sum });
-    row = [];
-    sum = 0;
+  const ratioOf = (photo) => photo.width / photo.height;
+  const pack = (list, lead) => {
+    const rows = [];
+    let row = [];
+    let sum = 0;
+    const flush = () => {
+      if (row.length) rows.push({ items: row, sum });
+      row = [];
+      sum = 0;
+    };
+    list.forEach((photo, at) => {
+      const ratio = ratioOf(photo);
+      const opening = at < lead; // the first `lead` photos share the opening row
+      if (row.length && !opening && (at === lead || (row.length >= 2 && sum >= 1.25) || row.length === 3 || sum + ratio > 2.6)) flush();
+      row.push(photo);
+      sum += ratio;
+    });
+    flush();
+    return rows;
   };
-  for (const photo of photos) {
-    const ratio = photo.width / photo.height;
-    if (row.length && (sum >= 1.25 || row.length === 3 || sum + ratio > 2.6)) flush();
-    row.push(photo);
-    sum += ratio;
-  }
-  flush();
-  if (rows.length > 1) {
-    const tail = rows[rows.length - 1];
-    const before = rows[rows.length - 2];
-    if (tail.sum < 1 && before.items.length < 3 && before.sum + tail.sum <= 2.4) {
-      before.items.push(...tail.items);
-      before.sum += tail.sum;
-      rows.pop();
-    }
+  let rows = pack(photos, 0);
+  // A photo left alone on the last line looks forgotten: open with a row of three instead when that settles it.
+  if (rows.length > 1 && rows[rows.length - 1].items.length === 1 && photos.length >= 5
+    && photos.slice(0, 3).reduce((sum, photo) => sum + ratioOf(photo), 0) <= 2.6) {
+    const again = pack(photos, 3);
+    if (again[again.length - 1].items.length > 1) rows = again;
   }
   let index = 0;
   return rows.map((entry) => {
@@ -716,7 +725,6 @@ export function buildModel(config, media = {}) {
   const people = config.order.map((side) => personModel(config, side));
   const event = eventModel(config);
   const venue = venueModel(config);
-  const showEmpty = !(isObject(config.draft) && config.draft.showEmptySlots === false);
   const siteUrl = text(config.site.url).replace(/\/+$/, '');
   const namesJoined = people.map((person) => person.name).join(' · ');
   const givenJoined = people.map((person) => person.given).join(' · ');
@@ -725,11 +733,10 @@ export function buildModel(config, media = {}) {
 
   const photos = media.photos || [];
   const hero = media.hero || null;
-  const galleryPhotos = photos.filter((photo) => !hero || photo.id !== hero.id);
+  const galleryPhotos = photos; // every photo, in order; the hero photo opens the gallery as well
   const tracks = media.tracks || [];
   const defaultTrack = tracks.find((track) => track.id === media.defaultTrack) || tracks[0] || null;
   const filmVerse = verseModel(isObject(config.verses) ? config.verses.film : null, 14);
-  const filmShown = Boolean(media.video) || showEmpty;
   const og = media.og || { width: 800, height: 400, version: '' };
 
   let heroPhoto = null;
@@ -745,7 +752,6 @@ export function buildModel(config, media = {}) {
   }
 
   const credits = [...(Array.isArray(config.credits) ? config.credits.map(text) : [])];
-  if (media.map && media.map.credit && !credits.includes(media.map.credit)) credits.push(media.map.credit);
 
   return {
     title,
@@ -770,20 +776,22 @@ export function buildModel(config, media = {}) {
       closing: verseModel(config.verses.closing, 12.5),
     },
     greeting: config.greeting.map(text),
-    showEmpty,
     hero: { photo: heroPhoto },
     film: {
-      shown: filmShown,
       video: media.video || null,
-      verseAlone: !filmShown && Boolean(filmVerse),
+      verseAlone: !media.video && Boolean(filmVerse),
     },
     gallery: {
-      shown: galleryPhotos.length > 0 || showEmpty,
       rows: galleryPhotos.length ? galleryRows(galleryPhotos, url) : null,
       count: galleryPhotos.length,
     },
     map: media.map && media.map.src ? media.map : null,
-    mapPlaceholder: !(media.map && media.map.src) && showEmpty,
+    og: {
+      // paths relative to dist/, because the card is rendered from a file
+      photo: hero ? `assets/photos/${hero.src}` : '',
+      focus: text(isObject(config.photos) ? config.photos.heroFocus : '') || '50% 34%',
+      english: people.map((person) => person.english).filter(Boolean).join(' & '),
+    },
     music: defaultTrack ? { src: url(`assets/audio/${defaultTrack.file}`), title: defaultTrack.title } : null,
     credits,
   };
@@ -867,19 +875,38 @@ function collectVideo(videoDir) {
   const hasPoster = fs.existsSync(poster);
   if (hasPoster) copyFile(poster, path.join(DIST, 'assets', 'video', 'poster.jpg'));
   else warn('video: poster.jpg is missing next to invitation.mp4 (the film shows no still before it is played)');
-  return { file: 'invitation.mp4', poster: hasPoster ? 'poster.jpg' : '' };
+  return { file: 'invitation.mp4', poster: hasPoster ? 'poster.jpg' : '', ...videoSize(film) };
 }
 
-function collectMap() {
+/** Frame size of the film (ffprobe); the usual 4:5 portrait frame when it cannot be read. */
+function videoSize(file) {
+  const run = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+    '-of', 'csv=p=0:s=x', file], { encoding: 'utf8' });
+  const match = /^(\d+)x(\d+)/.exec((run.stdout || '').trim());
+  if (!run.error && run.status === 0 && match && Number(match[1]) > 0 && Number(match[2]) > 0) {
+    return { width: Number(match[1]), height: Number(match[2]) };
+  }
+  warn('video: the frame size could not be read (ffprobe); assuming 1080 x 1350');
+  return { width: 1080, height: 1350 };
+}
+
+function collectMap(config, mapFile) {
+  if (!fs.existsSync(mapFile)) return null;
   const file = path.join(DIST, 'assets', 'img', 'map.svg');
-  if (!fs.existsSync(file)) return null;
+  copyFile(mapFile, file);
   const size = svgSize(file);
-  if (!size) warn('map: could not read the size of map.svg (viewBox); assuming 334 x 236');
+  if (!size) warn('map: could not read the size of the map (viewBox); assuming 800 x 1000');
   const source = fs.readFileSync(file, 'utf8');
-  const credit = /data-credit\s*=\s*"([^"]+)"/.exec(source);
-  let creditText = credit ? credit[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim() : '';
-  if (!creditText && /openstreetmap/i.test(source)) creditText = '지도 데이터 © OpenStreetMap 기여자';
-  return { width: size ? size.width : 334, height: size ? size.height : 236, credit: creditText };
+  if (/<script\b|\son[a-z]+\s*=|(?:href|src)\s*=\s*["']\s*(?:https?:)?\/\//i.test(source)) {
+    warn('map: the SVG contains a script, an event handler or an outside link (the page shows it as an image, so none of them run)');
+  }
+  let credit = text(config.venue.mapCredit);
+  if (!credit) {
+    const inFile = /data-credit\s*=\s*"([^"]+)"/.exec(source);
+    credit = inFile ? inFile[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim() : '';
+  }
+  if (!credit && /openstreetmap/i.test(source)) credit = '지도 © OpenStreetMap 기여자';
+  return { width: size ? size.width : 800, height: size ? size.height : 1000, credit };
 }
 
 /** Appends ?v=<content hash> to local asset URLs in attributes of every HTML file and url() of every CSS file. */
@@ -1015,7 +1042,7 @@ export async function build(options = {}) {
   const { hero, photos, og: photoOg } = processPhotos(photosDir, configPath, photoOut);
   const video = collectVideo(videoDir);
   const { tracks, defaultTrack } = collectMusic(config, audioDir);
-  const mapInfo = collectMap();
+  const mapInfo = collectMap(config, path.resolve(ROOT, process.env.INVITE_MAP_FILE || path.join('private', 'map.svg')));
 
   const versions = new Map();
   const url = (file) => {
@@ -1025,17 +1052,10 @@ export async function build(options = {}) {
     return `/${file}${version ? `?v=${version}` : ''}`;
   };
 
-  // --- link preview image: the hero photo's crop when there is one, else the drawn card (rendered below)
+  // --- link preview image: drawn below from src/og.html once the fonts exist; the plain crop of
+  //     the hero photo made by process_photos.py is kept only as a fallback
   const ogFile = path.join(DIST, 'assets', 'img', 'og.jpg');
   let og = { width: 800, height: 400, version: '' };
-  let ogFromPhoto = false;
-  if (photoOg) {
-    copyFile(photoOg, ogFile);
-    fs.rmSync(photoOg, { force: true });
-    const size = jpegSize(ogFile);
-    og = { width: size ? size.width : 1200, height: size ? size.height : 630, version: hashOf(ogFile) };
-    ogFromPhoto = true;
-  }
 
   const media = {
     url,
@@ -1043,7 +1063,12 @@ export async function build(options = {}) {
     photos,
     tracks,
     defaultTrack,
-    video: video ? { src: url(`assets/video/${video.file}`), poster: video.poster ? url(`assets/video/${video.poster}`) : '' } : null,
+    video: video ? {
+      src: url(`assets/video/${video.file}`),
+      poster: video.poster ? url(`assets/video/${video.poster}`) : '',
+      width: video.width,
+      height: video.height,
+    } : null,
     map: mapInfo ? { src: '/assets/img/map.svg', ...mapInfo } : null,
     og,
   };
@@ -1068,30 +1093,37 @@ export async function build(options = {}) {
 
   const fontsOk = buildFonts(configPath, [SRC, DIST]);
 
-  if (!ogFromPhoto) {
-    if (options.skipOg) {
-      warn('og: --skip-og was given, so dist/assets/img/og.jpg was not rendered');
-    } else if (!fs.existsSync(ogTemplate)) {
-      warn('og: src/og.html is missing, so no link preview image was rendered');
-    } else {
-      try {
-        const { makeOg } = await import(pathToFileURL(path.join(ROOT, 'tools', 'make_og.mjs')).href);
-        const result = await makeOg({ htmlPath: ogPage, outPath: ogFile });
-        if (result.ok) {
-          og = { width: 800, height: 400, version: hashOf(ogFile) };
-          log(`og: ${rel(ogFile)} ${result.width}x${result.height}, ${kb(result.bytes)} (quality ${result.quality})`);
-          if (!fontsOk) warn('og: rendered without the invitation fonts');
-        } else {
-          warn(`og: link preview image not rendered (${result.reason})`);
-        }
-      } catch (cause) {
-        warn(`og: link preview image not rendered (${cause.message})`);
+  if (options.skipOg) {
+    warn('og: --skip-og was given, so the link preview card was not drawn');
+  } else if (!fs.existsSync(ogTemplate)) {
+    warn('og: src/og.html is missing, so the link preview card was not drawn');
+  } else {
+    try {
+      const { makeOg } = await import(pathToFileURL(path.join(ROOT, 'tools', 'make_og.mjs')).href);
+      const result = await makeOg({ htmlPath: ogPage, outPath: ogFile });
+      if (result.ok) {
+        log(`og: ${rel(ogFile)} ${result.width}x${result.height}, ${kb(result.bytes)} (quality ${result.quality})`);
+        if (!fontsOk) warn('og: drawn without the invitation fonts');
+      } else {
+        warn(`og: link preview card not drawn (${result.reason})`);
       }
+    } catch (cause) {
+      warn(`og: link preview card not drawn (${cause.message})`);
     }
   }
   fs.rmSync(ogPage, { force: true });
-  if (!fs.existsSync(ogFile)) warn('og: dist/assets/img/og.jpg does not exist; link previews will have no image');
-  else if (fs.statSync(ogFile).size > 300 * 1024) warn(`og: og.jpg is ${kb(fs.statSync(ogFile).size)} (over 300 KB)`);
+  if (!fs.existsSync(ogFile) && photoOg) {
+    copyFile(photoOg, ogFile);
+    warn('og: using the plain crop of the hero photo as the link preview image');
+  }
+  if (photoOg) fs.rmSync(photoOg, { force: true });
+  if (!fs.existsSync(ogFile)) {
+    warn('og: dist/assets/img/og.jpg does not exist; link previews will have no image');
+  } else {
+    const size = jpegSize(ogFile);
+    og = { width: size ? size.width : 800, height: size ? size.height : 400, version: hashOf(ogFile) };
+    if (fs.statSync(ogFile).size > 300 * 1024) warn(`og: og.jpg is ${kb(fs.statSync(ogFile).size)} (over 300 KB)`);
+  }
 
   // The page was rendered before og.jpg existed: render again so the preview URL carries its version.
   media.og = og;
@@ -1150,6 +1182,13 @@ export async function build(options = {}) {
   if (external.length) fail(`index.html loads something from another host: ${external[0][0].trim()}`);
   for (const match of html.matchAll(/\s(?:href|src|poster)="\/(assets\/[^"?#]+)/g)) {
     if (!fs.existsSync(path.join(DIST, match[1]))) fail(`index.html refers to a missing file: /${match[1]}`);
+  }
+  // The published pages are final: nothing provisional may be left in what a visitor reads.
+  for (const page of walk(DIST).filter((name) => name.endsWith('.html'))) {
+    const visible = fs.readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ');
+    const found = PROVISIONAL.exec(visible);
+    if (found) fail(`${rel(page)} contains provisional wording: "${found[0]}"`);
   }
   for (const entry of walk(DIST)) {
     if (fs.statSync(entry).size > 25 * 1024 * 1024) fail(`${rel(entry)} is larger than 25 MiB (Cloudflare Pages limit)`);

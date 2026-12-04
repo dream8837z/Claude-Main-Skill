@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-site="/assets/site.json">
+<html lang="ko" data-site="/assets/site.json" data-info="/api/info">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -65,15 +65,12 @@
   <!-- =============================== 1. HERO =============================== -->
   <header class="sec hero" id="hero">
     <p class="eyebrow reveal" lang="en">Holy Matrimony</p>
-    <div class="hero__frame reveal" style="--d:1">
-      {{#if hero.photo}}<div class="ph ph--arch ph--photo">
-        <img src="{{hero.photo.src}}" srcset="{{hero.photo.srcset}}" sizes="286px" width="{{hero.photo.width}}" height="{{hero.photo.height}}" alt="{{hero.photo.alt}}" fetchpriority="high" decoding="async">
-      </div>{{else}}<div class="ph ph--arch">
-        {{> assets/img/window.svg}}
-        {{#if showEmpty}}<span class="ph__no">사진 준비 중</span>{{/if}}
-      </div>{{/if}}
+    {{#if hero.photo}}<div class="hero__frame reveal" style="--d:1">
+      <div class="ph ph--arch ph--photo">
+        <img src="{{hero.photo.src}}" srcset="{{hero.photo.srcset}}" sizes="(max-width: 342px) calc(100vw - 56px), 286px" width="{{hero.photo.width}}" height="{{hero.photo.height}}" alt="{{hero.photo.alt}}" fetchpriority="high" decoding="async">
+      </div>
     </div>
-    <svg class="hero__sprig botanical reveal" style="--d:2" aria-hidden="true" focusable="false"><use href="#crossed"/></svg>
+    {{/if}}    <svg class="hero__sprig botanical reveal" style="--d:2" aria-hidden="true" focusable="false"><use href="#crossed"/></svg>
     <h1 class="hero__names reveal" style="--d:2">
       <span class="hero__person"><span class="hero__role">{{first.role}}</span> <span class="hero__name">{{first.name}}</span></span>
       <span class="hero__dot" aria-hidden="true">&amp;</span>
@@ -141,7 +138,7 @@
     <p class="cal__dday reveal" style="--d:2" id="dday" data-datetime="{{event.datetime}}" data-service="{{event.service}}" hidden><b id="dday-tag"></b><span id="dday-text"></span></p>
   </section>
 
-  {{#if film.shown}}<!-- =============================== 5. FILM =============================== -->
+  {{#if film.video}}<!-- =============================== 5. FILM =============================== -->
   <section class="sec film" id="film">
     <div class="head reveal">
       <p class="eyebrow" lang="en">Photo Film</p>
@@ -151,21 +148,18 @@
     {{#if verses.film}}<div class="epi epi--lead reveal">
       <blockquote class="epi__text quoted" data-verse="film">{{#each verses.film.lines}}<span>{{this}}</span> {{/each}}</blockquote>
       <p class="epi__ref" data-verse-ref="film">{{verses.film.ref}}</p>
-    </div>{{else}}<p class="lead film__lead reveal">함께 걸어온 날들을 사진으로 엮은<br>짧은 영상입니다.</p>{{/if}}
+    </div>{{/if}}
     <div class="film__frame reveal" style="--d:1">
-      {{#if film.video}}<div class="ph ph--film ph--photo film__poster">
-        <video id="film-video" playsinline preload="metadata" controls{{#if film.video.poster}} poster="{{film.video.poster}}"{{/if}} width="1080" height="1350" aria-label="두 사람의 사진 영상">
+      <div class="ph ph--film ph--photo film__poster">
+        <video id="film-video" playsinline preload="metadata" controls{{#if film.video.poster}} poster="{{film.video.poster}}"{{/if}} width="{{film.video.width}}" height="{{film.video.height}}" aria-label="두 사람의 사진 영상">
           <source src="{{film.video.src}}" type="video/mp4">
         </video>
       </div>
       <button type="button" class="film__play needs-js" id="film-play" aria-label="사진 영상 재생">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.2v17.6L20.5 12z" fill="currentColor"/></svg>
-      </button>{{else}}<div class="ph ph--film film__poster">
-        <span class="ph__no ph__no--mid">영상 준비 중</span>
-        <span class="film__cap" aria-hidden="true"><span>{{givenJoined}}</span><i lang="en">Photo Film</i></span>
-      </div>{{/if}}
+      </button>
     </div>
-    {{#if film.video}}<p class="note film__note reveal">함께 걸어온 날들을 사진으로 엮었습니다.<br>재생하면 소리가 나며, 배경음악은 잠시 멈춥니다.</p>{{/if}}
+    <p class="note film__note reveal">함께 걸어온 날들을 사진으로 엮었습니다.{{#if music}}<br>재생하면 소리가 나며, 배경음악은 잠시 멈춥니다.{{/if}}</p>
   </section>
   {{/if}}{{#if film.verseAlone}}<section class="sec interlude" aria-label="말씀">
     <svg class="interlude__sprig botanical reveal" aria-hidden="true" focusable="false"><use href="#sprig"/></svg>
@@ -176,28 +170,20 @@
   </section>
   {{/if}}
 
-  {{#if gallery.shown}}<!-- =============================== 6. GALLERY =============================== -->
+  {{#if gallery.rows}}<!-- =============================== 6. GALLERY =============================== -->
   <section class="sec gallery" id="gallery">
     <div class="head reveal">
       <p class="eyebrow" lang="en">Gallery</p>
       <h2 class="title">사진첩</h2>
       <div class="orn" aria-hidden="true"><i></i></div>
     </div>
-    {{#if gallery.rows}}<div class="gal" id="gallery-grid">
+    <div class="gal" id="gallery-grid">
       {{#each gallery.rows}}<div class="gal__row reveal"{{#if style}} style="{{style}}"{{/if}}>
-        {{#each items}}<a class="ph ph--photo gal__item" href="{{href}}" style="flex-grow:{{grow}};aspect-ratio:{{width}}/{{height}}" data-index="{{index}}"><img src="{{thumb}}" srcset="{{srcset}}" sizes="{{sizes}}" width="{{width}}" height="{{height}}" alt="두 사람의 사진 {{number}}" loading="lazy" decoding="async"></a>{{/each}}
+        {{#each items}}<a class="ph ph--photo gal__item" href="{{href}}" style="flex-grow:{{grow}};aspect-ratio:{{width}}/{{height}}" data-index="{{index}}" data-width="{{width}}" data-height="{{height}}"><img src="{{thumb}}" srcset="{{srcset}}" sizes="{{sizes}}" width="{{width}}" height="{{height}}" alt="두 사람의 사진 {{number}}" loading="lazy" decoding="async"></a>{{/each}}
       </div>
       {{/each}}
     </div>
-    <p class="note gallery__note reveal needs-js">사진을 누르면 크게 보실 수 있습니다.</p>{{else}}<ul class="plates" aria-hidden="true">
-      <li class="plates__a reveal"><div class="ph ph--stone"><span class="ph__no">Plate II</span></div></li>
-      <li class="plates__b reveal"><div class="ph"><span class="ph__no">III</span></div></li>
-      <li class="plates__b reveal" style="--d:1"><div class="ph ph--wheat"><span class="ph__no">IV</span></div></li>
-      <li class="plates__tall reveal"><div class="ph ph--mist"><span class="ph__no">V</span></div></li>
-      <li class="plates__wide reveal" style="--d:1"><div class="ph ph--wheat"><span class="ph__no">VI</span></div></li>
-      <li class="plates__wide reveal" style="--d:1"><div class="ph ph--deep"><span class="ph__no">VII</span></div></li>
-    </ul>
-    <p class="note gallery__note reveal">사진 준비 중입니다.</p>{{/if}}
+    <p class="note gallery__note reveal needs-js">사진을 누르면 크게 보실 수 있습니다.</p>
   </section>
   {{/if}}
 
@@ -213,7 +199,7 @@
       <div class="loc__addr">
         <p id="addr">{{venue.address}}</p>
         <div class="loc__acts">
-          <button type="button" class="btn btn--small needs-js" id="copy-addr" data-copy="{{venue.address}}" data-copied="주소를 복사했습니다">
+          <button type="button" class="btn btn--small needs-js" id="copy-addr" data-copy="{{venue.address}}" data-copied="주소가 복사되었습니다">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx=".8"/><path d="M10.5 3.5v-.2a.8.8 0 0 0-.8-.8H3.3a.8.8 0 0 0-.8.8v6.4a.8.8 0 0 0 .8.8h.2"/></svg>
             주소 복사
           </button>
@@ -225,18 +211,15 @@
       </div>
     </div>
 
-    {{#if map}}<div class="map reveal" style="--d:1">
+    {{#if map}}<figure class="map reveal" style="--d:1">
       <img src="{{map.src}}" width="{{map.width}}" height="{{map.height}}" alt="{{venue.name}} 약도" loading="lazy" decoding="async">
-    </div>{{else}}{{#if mapPlaceholder}}<div class="map map--placeholder reveal" style="--d:1">
-      <img src="/assets/img/map-fallback.svg" width="334" height="236" alt="" loading="lazy" decoding="async">
-      <span class="map__label" aria-hidden="true">{{venue.name}}</span>
-      <span class="map__cap">약도 준비 중</span>
-    </div>{{/if}}{{/if}}
+      {{#if map.credit}}<figcaption class="map__credit">{{map.credit}}</figcaption>{{/if}}
+    </figure>{{/if}}
 
     <div class="loc__apps reveal" style="--d:1">
       <a class="btn" href="{{venue.naverUrl}}" target="_blank" rel="noopener noreferrer" data-app="naver">네이버지도</a>
       <a class="btn" href="{{venue.kakaoUrl}}" target="_blank" rel="noopener noreferrer" data-app="kakao">카카오맵</a>
-      <a class="btn" href="{{venue.tmapUrl}}" data-app="tmap">티맵</a>
+      <a class="btn" href="{{venue.tmapUrl}}" data-app="tmap" data-missing="티맵 앱이 설치된 휴대전화에서 열립니다">티맵</a>
     </div>
 
     {{#if venue.hasGuide}}<dl class="guide reveal">
@@ -254,14 +237,13 @@
       <div class="orn" aria-hidden="true"><i></i></div>
     </div>
     <p class="lead gift__lead reveal" id="gift-lead">함께하지 못하시는 분들을 위해<br>조심스레 계좌번호를 안내해 드립니다.</p>
-    {{#each people}}<details class="acc plate reveal" data-side="{{side}}"{{#if @first}} open{{/if}} hidden>
+    {{#each people}}<details class="acc plate reveal" data-side="{{side}}" hidden>
       <summary><span>{{group}}<small lang="en">{{groupEn}}</small></span>
         <svg class="acc__chev" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false"><path d="M2 5l5 5 5-5"/></svg>
       </summary>
       <ul class="acc__list"></ul>
     </details>
     {{/each}}
-    <p class="owner-note" id="owner-note" hidden>이 안내는 이 기기에서만 보입니다.<a href="/admin">계좌 정보 입력하기</a></p>
   </section>
 
   <div class="tail" aria-hidden="true"><svg class="tailpiece botanical reveal" focusable="false"><use href="#sprig"/></svg></div>
@@ -302,16 +284,18 @@
       <div class="lb__slide"><img alt="" draggable="false"></div>
     </div>
   </div>
-  <p class="lb__count" id="lb-count" aria-live="polite"></p>
   <button type="button" class="lb__btn lb__close" id="lb-close" aria-label="닫기">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-  <button type="button" class="lb__btn lb__prev" id="lb-prev" aria-label="이전 사진">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg>
-  </button>
-  <button type="button" class="lb__btn lb__next" id="lb-next" aria-label="다음 사진">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.500 6.500"/></svg>
-  </button>
+  <div class="lb__bar">
+    <button type="button" class="lb__btn lb__prev" id="lb-prev" aria-label="이전 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg>
+    </button>
+    <p class="lb__count" id="lb-count" aria-live="polite"></p>
+    <button type="button" class="lb__btn lb__next" id="lb-next" aria-label="다음 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.500 6.500"/></svg>
+    </button>
+  </div>
 </div>
 {{/if}}
 

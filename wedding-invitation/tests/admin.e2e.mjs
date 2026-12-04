@@ -587,7 +587,9 @@ async function main() {
     });
     assert.equal(await page.locator('#save').isDisabled(), true);
     assert.match(await page.locator('#save').innerText(), /저장하는 중/);
-    assert.equal(await page.locator('#fields').isDisabled(), true, 'no edits while the request is on its way');
+    // (asked of the fieldset itself: Playwright's isDisabled() only answers for form controls)
+    assert.equal(await page.locator('#fields').evaluate((el) => el.disabled), true, 'no edits while the request is on its way');
+    assert.equal(await page.locator('#fields input').first().isDisabled(), true);
     await page.locator('#savebar.is-success').waitFor({ state: 'visible' });
     assert.equal(puts, 1);
     assert.equal(await page.locator('#save').isDisabled(), false);
