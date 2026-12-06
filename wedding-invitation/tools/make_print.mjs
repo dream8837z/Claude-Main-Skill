@@ -84,7 +84,7 @@ html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif
 .where b{font-weight:500}
 /* back */
 .back{justify-content:space-between;padding-top:22mm;padding-bottom:13mm}
-.verse p{font-family:Display;font-size:11pt;line-height:2.05;letter-spacing:.08em;max-width:9.6em;margin:0 auto}
+.verse p{font-family:Display;font-size:11pt;line-height:2.05;letter-spacing:.08em;max-width:8.3em;margin:0 auto}
 .verse cite{display:block;font-style:normal;font-size:7.6pt;letter-spacing:.14em;color:#55604A;margin-top:3mm}
 .verse--sm p{font-size:9.6pt;line-height:1.95;max-width:13em}
 .mobile{display:flex;flex-direction:column;align-items:center;gap:2.4mm}
