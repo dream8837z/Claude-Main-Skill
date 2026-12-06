@@ -20,6 +20,7 @@ const outDir = path.resolve(root, arg('out', 'private/print'));
 const [panelW, panelH] = arg('panel', '114x170').split('x').map(Number);
 const bleed = Number(arg('bleed', '1'));
 const name = arg('name', 'card');
+const style = arg('style', 'modern'); // soft: one gentle serif throughout; modern: light sans text with serif names
 const config = JSON.parse(await readFile(configPath, 'utf8'));
 const priv = path.dirname(configPath);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -49,22 +50,33 @@ const qrSvg = `<svg class="qr" viewBox="0 0 ${matrix.length} ${matrix.length}" s
 const verse = (v, cls = '') => `<blockquote class="verse ${cls}"><p>「${esc(v.text)}」</p><cite>${esc(v.ref)}</cite></blockquote>`;
 const orn = (id, cls = '') => `<svg class="orn orn--${id} ${cls}"><use href="#${id}"/></svg>`;
 const t = config.venue.transport || {};
-const ways = [['지하철', t.subway], ['버스', t.bus], ['주차', t.parking]].filter(([, v]) => v && v.length)
-  .map(([k, v]) => `<div class="way"><dt>${k}</dt><dd>${v.map((x) => `<span>${esc(x)}</span>`).join('')}</dd></div>`).join('');
+// Paper is wider than a phone: lines that were split for the phone are joined back here.
+const joinLines = (key, lines) => (key === 'bus'
+  ? lines.reduce((out, x) => { if (/^[0-9A-Za-z ·,\-]+$/.test(x) && out.length) out[out.length - 1] += '  ' + x; else out.push(x); return out; }, [])
+  : [lines.join(' ')]);
+const ways = [['지하철', 'subway'], ['버스', 'bus'], ['주차', 'parking']].filter(([, key]) => t[key] && t[key].length)
+  .map(([label, key]) => `<div class="way"><dt>${label}</dt><dd>${joinLines(key, t[key]).map((x) => `<span>${esc(x)}</span>`).join('')}</dd></div>`).join('');
 const parents = [a, b].map((p) => `<p class="family"><span>${esc(p.father)} · ${esc(p.mother)}</span><i>의 ${esc(p.relation)}</i><b>${esc(p.given)}</b></p>`).join('');
 
+const fontFaces = style === 'modern'
+  ? `@font-face{font-family:Display;font-weight:100 900;src:url("${font('notoserifkr/NotoSerifKR[wght].ttf')}")}
+@font-face{font-family:Body;font-weight:100 900;src:url("${font('notosanskr/NotoSansKR[wght].ttf')}")}`
+  : `@font-face{font-family:Display;font-weight:400;src:url("${font('gowunbatang/GowunBatang-Regular.ttf')}")}
+@font-face{font-family:Display;font-weight:700;src:url("${font('gowunbatang/GowunBatang-Bold.ttf')}")}
+@font-face{font-family:Body;font-weight:400;src:url("${font('gowunbatang/GowunBatang-Regular.ttf')}")}
+@font-face{font-family:Body;font-weight:500 700;src:url("${font('gowunbatang/GowunBatang-Bold.ttf')}")}`;
+const displayWeight = style === 'modern' ? 300 : 400;
+const bodyWeight = style === 'modern' ? 300 : 400;
 const sheetW = panelW * 2 + bleed * 2;
 const sheetH = panelH + bleed * 2;
 const css = `
-@font-face{font-family:Display;font-weight:400;src:url("${font('nanummyeongjo/NanumMyeongjo-Regular.ttf')}")}
-@font-face{font-family:Display;font-weight:700;src:url("${font('nanummyeongjo/NanumMyeongjo-Bold.ttf')}")}
-@font-face{font-family:Body;font-weight:200 900;src:url("${font('notoserifkr/NotoSerifKR[wght].ttf')}")}
+${fontFaces}
 @font-face{font-family:Latin;font-weight:300 700;src:url("${font('cormorantgaramond/CormorantGaramond[wght].ttf')}")}
 @font-face{font-family:Latin;font-style:italic;font-weight:300 700;src:url("${font('cormorantgaramond/CormorantGaramond-Italic[wght].ttf')}")}
 @font-face{font-family:Caps;font-weight:400 600;src:url("${font('ebgaramond/EBGaramond[wght].ttf')}")}
 @page{size:${sheetW}mm ${sheetH}mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif;font-size:8.6pt;line-height:1.75;word-break:keep-all;-webkit-print-color-adjust:exact}
+html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif;font-weight:${bodyWeight};font-size:8.6pt;line-height:1.75;word-break:keep-all;-webkit-print-color-adjust:exact}
 .sheet{width:${sheetW}mm;height:${sheetH}mm;padding:${bleed}mm;display:flex;page-break-after:always;overflow:hidden}
 .panel{width:${panelW}mm;height:${panelH}mm;padding:11mm 11mm 10mm;display:flex;flex-direction:column;align-items:center;text-align:center}
 .orn{color:#8E997C;fill:none;stroke:currentColor;flex:none}
@@ -76,7 +88,7 @@ html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif
 .arch{width:70mm;height:92mm;border-radius:35mm 35mm 0 0;overflow:hidden;position:relative;flex:none}
 .arch img{width:100%;height:100%;object-fit:cover;object-position:${config.photos.heroFocus || '50% 34%'};display:block}
 .archwrap{padding:1.6mm;border:.2mm solid #A98B57;border-radius:36.6mm 36.6mm 0 0;margin-top:5mm}
-.names{font-family:Display;font-size:17pt;letter-spacing:.22em;margin-right:-.22em;display:flex;gap:4mm;align-items:baseline;margin-top:3mm}
+.names{font-family:Display;font-weight:${displayWeight};font-size:16pt;letter-spacing:.12em;margin-right:-.12em;display:flex;gap:4mm;align-items:baseline;margin-top:3mm}
 .names i{font-family:Latin;font-style:italic;font-size:13pt;color:#85592F;letter-spacing:0}
 .roles{display:flex;gap:23mm;font-size:6.6pt;letter-spacing:.3em;color:#55604A;margin-top:3.5mm}
 .date{font-family:Latin;font-size:13pt;letter-spacing:.22em;margin-top:3mm}
@@ -84,24 +96,24 @@ html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif
 .where b{font-weight:500}
 /* back */
 .back{justify-content:space-between;padding-top:22mm;padding-bottom:13mm}
-.verse p{font-family:Display;font-size:11pt;line-height:2.05;letter-spacing:.08em;max-width:8.3em;margin:0 auto}
+.verse p{font-family:Display;font-weight:${displayWeight};font-size:10.4pt;line-height:2.05;letter-spacing:.03em;white-space:pre-line}
 .verse cite{display:block;font-style:normal;font-size:7.6pt;letter-spacing:.14em;color:#55604A;margin-top:3mm}
-.verse--sm p{font-size:9.6pt;line-height:1.95;max-width:13em}
+.verse--sm p{font-size:9.8pt}
 .mobile{display:flex;flex-direction:column;align-items:center;gap:2.4mm}
 .qr{width:21mm;height:21mm;fill:#27322A}
-.mobile b{font-family:Display;font-weight:400;font-size:8.6pt;letter-spacing:.2em;margin-right:-.2em}
+.mobile b{font-family:Display;font-weight:${displayWeight};font-size:8.6pt;letter-spacing:.12em;margin-right:-.12em}
 .mobile span{font-size:6.8pt;color:#55604A;line-height:1.6}
 .sdg{font-family:Latin;font-style:italic;font-size:9.5pt;color:#55604A;letter-spacing:.04em}
 /* inside left */
 .letter{justify-content:space-between;padding-top:14mm;padding-bottom:14mm}
-.h{font-family:Display;font-size:12.5pt;letter-spacing:.3em;margin-right:-.3em;font-weight:400;margin-top:1.5mm}
+.h{font-family:Display;font-size:12pt;letter-spacing:.16em;margin-right:-.16em;font-weight:${displayWeight};margin-top:1.5mm}
 .greeting{font-size:8.9pt;line-height:2.15}
 .family{font-size:8.8pt;display:flex;gap:2.2mm;align-items:baseline;justify-content:center;line-height:2.1}
 .family i{font-style:normal;font-size:7.4pt;color:#55604A}
-.family b{font-family:Display;font-weight:700;font-size:11.5pt;letter-spacing:.14em}
+.family b{font-family:Display;font-weight:${style === 'modern' ? 500 : 700};font-size:11pt;letter-spacing:.08em}
 /* inside right */
 .place{justify-content:space-between;padding-top:14mm;padding-bottom:12mm}
-.when{font-family:Display;font-size:10.6pt;letter-spacing:.06em;margin-top:2.5mm}
+.when{font-family:Display;font-weight:${displayWeight};font-size:10.4pt;letter-spacing:.02em;margin-top:2.5mm}
 .venue{font-size:9pt;font-weight:500}
 .addr{font-size:7.6pt;color:#55604A}
 .map{width:60mm;height:75mm;border:.2mm solid #cfc8b6;padding:1mm;flex:none}
@@ -109,7 +121,7 @@ html,body{width:${sheetW}mm;background:#fff;color:#27322A;font-family:Body,serif
 .credit{font-size:5.2pt;color:#8a8a80;margin-top:.6mm;text-align:right;width:60mm}
 .ways{width:100%;text-align:left;font-size:7.1pt;line-height:1.6;border-top:.2mm solid #cfc8b6}
 .way{display:flex;gap:3mm;padding:1.3mm 0;border-bottom:.2mm solid #cfc8b6}
-.way dt{flex:none;width:9.5mm;font-weight:600}
+.way dt{flex:none;width:9.5mm;font-weight:${style === 'modern' ? 500 : 700}}
 .way dd span{display:block}
 `;
 

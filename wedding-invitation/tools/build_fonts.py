@@ -154,10 +154,11 @@ def main() -> int:
 
     # (file name, family, source, characters, axis limits, css weight, css style, split by unicode-range)
     faces = [
-        ("invite-display-400.woff2", "Invite Display", "nanummyeongjo/NanumMyeongjo-Regular.ttf", used, None, "400", "normal", False),
-        ("invite-display-700.woff2", "Invite Display", "nanummyeongjo/NanumMyeongjo-Bold.ttf", used, None, "700", "normal", False),
-        ("invite-body.woff2", "Invite Body", "notoserifkr/NotoSerifKR[wght].ttf", used, {"wght": (400, 700)}, "400 700", "normal", True),
-        ("invite-body-ext.woff2", "Invite Body", "notoserifkr/NotoSerifKR[wght].ttf", extended, {"wght": (400, 700)}, "400 700", "normal", True),
+        ("invite-display-400.woff2", "Invite Display", "notoserifkr/NotoSerifKR[wght].ttf", used, {"wght": 300}, "400", "normal", False),
+        ("invite-display-700.woff2", "Invite Display", "notoserifkr/NotoSerifKR[wght].ttf", used, {"wght": 600}, "700", "normal", False),
+        ("invite-body.woff2", "Invite Body", "notosanskr/NotoSansKR[wght].ttf", used, {"wght": 350}, "400", "normal", True),
+        ("invite-body-bold.woff2", "Invite Body", "notosanskr/NotoSansKR[wght].ttf", used, {"wght": 500}, "500 700", "normal", True),
+        ("invite-body-ext.woff2", "Invite Body", "notosanskr/NotoSansKR[wght].ttf", extended, {"wght": 350}, "400 700", "normal", True),
         ("invite-latin-500.woff2", "Invite Latin", "cormorantgaramond/CormorantGaramond[wght].ttf", latin, {"wght": 500}, "400 600", "normal", False),
         ("invite-latin-500-italic.woff2", "Invite Latin", "cormorantgaramond/CormorantGaramond-Italic[wght].ttf", latin, {"wght": 500}, "400 600", "italic", False),
         ("invite-caps.woff2", "Invite Caps", "ebgaramond/EBGaramond[wght].ttf", latin, {"wght": (400, 500)}, "400 500", "normal", False),
@@ -192,7 +193,7 @@ def main() -> int:
     css_path.write_text("\n".join(rules) + "\n", encoding="utf-8")
 
     lost = sorted(c for c in korean if 0xAC00 <= c <= 0xD7A3
-                  and c not in set(TTFont(SOURCES / "nanummyeongjo/NanumMyeongjo-Regular.ttf").getBestCmap()))
+                  and c not in set(TTFont(SOURCES / "notoserifkr/NotoSerifKR[wght].ttf").getBestCmap()))
     if lost:
         print(f"fonts: note - {len(lost)} Hangul syllable(s) are not in the display face and use the body face")
     print(f"fonts: {total / 1024:.0f} KB in all, {css_path.stat().st_size / 1024:.1f} KB of CSS")

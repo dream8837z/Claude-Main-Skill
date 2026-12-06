@@ -101,4 +101,4 @@ the rows marked as visible.
 - Hymn tune O PERFECT LOVE, Joseph Barnby (1838-1896), public domain; arrangement rendered with
   FluidSynth and the MuseScore General soundfont (MIT licence).
 - Map data (c) OpenStreetMap contributors, ODbL.
-- Fonts: Nanum Myeongjo, Noto Serif KR, Cormorant Garamond, EB Garamond (SIL Open Font License).
+- Fonts: Noto Serif KR, Noto Sans KR, Gowun Batang, Cormorant Garamond, EB Garamond (SIL Open Font License).
