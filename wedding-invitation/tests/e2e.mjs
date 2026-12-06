@@ -759,7 +759,7 @@ async function main() {
   await test('scroll reveal is gentle and is switched off for reduced motion', async () => {
     const moving = await phone();
     await load(moving.page);
-    const hiddenBefore = await moving.page.evaluate(() => getComputedStyle(document.querySelector('#verse .reveal')).opacity);
+    const hiddenBefore = await moving.page.evaluate(() => { const all = document.querySelectorAll('.sheet .reveal'); return getComputedStyle(all[all.length - 1]).opacity; });
     assert.equal(hiddenBefore, '0', 'below the fold a block waits to be revealed');
     await openCover(moving.page);
     await walkPage(moving.page);
