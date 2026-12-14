@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko" data-site="/assets/site.json" data-info="/api/info">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#F3EEE2">
+<meta name="format-detection" content="telephone=no, address=no, email=no">
+{{#if noindex}}<meta name="robots" content="noindex, nofollow">
+{{/if}}<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{pageUrl}}">
+<meta property="og:image" content="{{ogImage}}">
+<meta property="og:image:width" content="{{ogImageWidth}}">
+<meta property="og:image:height" content="{{ogImageHeight}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/invite-display-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/invite-body.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/app.js" defer></script>
+</head>
+<body>
+{{> assets/img/ornaments.svg}}
+
+<!-- =============================== 0. COVER =============================== -->
+<!-- Without JavaScript this is simply the first page of the letter; the script turns it into a cover. -->
+<div class="cover" id="cover">
+  <div class="cover__sheet">
+    <div class="cover__plate plate" aria-hidden="true"></div>
+    <div class="cover__inner">
+      <div class="cover__center">
+        <p class="eyebrow cover__eyebrow" lang="en">The Wedding Service</p>
+        <div class="cover__stage">
+          {{> assets/img/cover-arch.svg}}
+          <p class="cover__names" id="cover-title"><span>{{first.name}}</span><i aria-hidden="true">&amp;</i><span>{{second.name}}</span></p>
+        </div>
+        <div class="cover__when">
+          <p class="cover__en" lang="en">{{event.english}}</p>
+          <p class="cover__ko"><span>{{event.dateText}}</span><span>{{venue.full}}</span></p>
+        </div>
+      </div>
+      <div class="cover__action needs-js">
+        <button type="button" class="btn btn--ink" id="open-btn">청첩장 열기</button>
+        {{#if music}}<p class="cover__hint">잔잔한 연주와 함께 열립니다</p>
+        <button type="button" class="cover__quiet" id="open-quiet-btn">소리 없이 열기</button>{{/if}}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{#if music}}<!-- background music: one plain audio element, started only by a tap -->
+<button type="button" class="bgm needs-js" id="bgm" aria-pressed="false" aria-label="배경음악">
+  <span class="bgm__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+<audio id="bgm-audio" src="{{music.src}}" loop preload="none"></audio>
+{{/if}}
+<div class="sheet" id="sheet">
+<main id="main" tabindex="-1">
+
+  <!-- =============================== 1. HERO =============================== -->
+  <header class="sec hero" id="hero">
+    <p class="eyebrow reveal" lang="en">Holy Matrimony</p>
+    {{#if hero.photo}}<div class="hero__frame reveal" style="--d:1">
+      <div class="ph ph--arch ph--photo">
+        <img src="{{hero.photo.src}}" srcset="{{hero.photo.srcset}}" sizes="(max-width: 342px) calc(100vw - 56px), 286px" width="{{hero.photo.width}}" height="{{hero.photo.height}}" alt="{{hero.photo.alt}}" fetchpriority="high" decoding="async">
+      </div>
+    </div>
+    {{/if}}    <svg class="hero__sprig botanical reveal" style="--d:2" aria-hidden="true" focusable="false"><use href="#crossed"/></svg>
+    <h1 class="hero__names reveal" style="--d:2">
+      <span class="hero__person"><span class="hero__role">{{first.role}}</span> <span class="hero__name">{{first.name}}</span></span>
+      <span class="hero__dot" aria-hidden="true">&amp;</span>
+      <span class="hero__person"><span class="hero__role">{{second.role}}</span> <span class="hero__name">{{second.name}}</span></span>
+    </h1>
+    <div class="hero__date reveal" style="--d:3">
+      <p class="hero__num" aria-hidden="true">{{event.numeric}}</p>
+      <p class="hero__sub" aria-hidden="true" lang="en">{{event.sub}}</p>
+      <div class="hero__rule" aria-hidden="true"></div>
+      <p class="hero__ko"><strong>{{event.dateText}}</strong><span>{{venue.full}}</span><small>{{venue.address}}</small></p>
+    </div>
+  </header>
+
+  <!-- =============================== 2. VERSE =============================== -->
+  <section class="sec verse" id="verse" aria-label="여는 말씀">
+    <div class="verse__arch plate reveal reveal--fade" aria-hidden="true"></div>
+    <svg class="verse__lily botanical reveal" aria-hidden="true" focusable="false"><use href="#lily"/></svg>
+    <blockquote class="verse__text quoted reveal" style="--d:1" data-verse="opening">{{#each verses.opening.lines}}<span>{{this}}</span> {{/each}}</blockquote>
+    <p class="verse__ref reveal" style="--d:2"><b data-verse-ref="opening">{{verses.opening.ref}}</b>{{#if verses.opening.refEn}}<span lang="en">{{verses.opening.refEn}}</span>{{/if}}</p>
+  </section>
+
+  <!-- =============================== 3. GREETING =============================== -->
+  <section class="sec greet" id="greeting">
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">Invitation</p>
+      <h2 class="title">모시는 글</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    {{#if verses.greeting}}<div class="epi reveal">
+      <blockquote class="epi__text quoted" data-verse="greeting">{{#each verses.greeting.lines}}<span>{{this}}</span> {{/each}}</blockquote>
+      <p class="epi__ref" data-verse-ref="greeting">{{verses.greeting.ref}}</p>
+      <div class="epi__rule" aria-hidden="true"></div>
+    </div>
+    {{/if}}<p class="greet__text reveal" style="--d:1">{{#each greeting}}<span>{{this}}</span> {{/each}}</p>
+    <svg class="greet__branch botanical reveal" aria-hidden="true" focusable="false"><use href="#branch"/></svg>
+    <div class="family reveal" style="--d:1">
+      {{#each people}}<p class="family__row" data-family="{{side}}"><span class="family__parents">{{parents}}</span><span class="family__rel">{{#if parents}}의 {{relation}}{{/if}}</span> <strong class="family__name">{{given}}</strong></p>
+      {{/each}}
+    </div>
+
+    <!-- filled from /api/info when the owner has entered phone numbers -->
+    <div class="contacts reveal" id="contacts" hidden>
+      <h3 class="contacts__title">연락하기</h3>
+      <ul class="contacts__list" id="contacts-list"></ul>
+    </div>
+  </section>
+
+  <!-- =============================== 4. CALENDAR =============================== -->
+  <section class="sec cal" id="calendar">
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">The Day</p>
+      <h2 class="title">예배 일시</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    <p class="cal__month reveal" aria-hidden="true" lang="en"><i>{{event.monthEn}}</i><span>{{event.year}}</span></p>
+    <div class="cal__card plate reveal" style="--d:1">
+      <div class="cal__grid" role="img" aria-label="{{event.calendarLabel}}">
+        {{#each event.weekdays}}<span class="cal__dow{{#if sun}} cal__dow--sun{{/if}}">{{label}}</span>{{/each}}
+        <span class="cal__sep"></span>
+        {{#each event.cells}}<span class="cal__d{{#if sun}} cal__d--sun{{/if}}{{#if on}} cal__d--on{{/if}}">{{label}}</span>{{/each}}
+      </div>
+    </div>
+    <p class="cal__when reveal" style="--d:2"><strong>{{event.dateText}}</strong><span>{{venue.full}}</span></p>
+    <!-- the day count is written by the script from today's date, so an old number can never be shown -->
+    <p class="cal__dday reveal" style="--d:2" id="dday" data-datetime="{{event.datetime}}" data-service="{{event.service}}" hidden><b id="dday-tag"></b><span id="dday-text"></span></p>
+  </section>
+
+  {{#if film.video}}<!-- =============================== 5. FILM =============================== -->
+  <section class="sec film" id="film">
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">Photo Film</p>
+      <h2 class="title">두 사람의 사진 영상</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    {{#if verses.film}}<div class="epi epi--lead reveal">
+      <blockquote class="epi__text quoted" data-verse="film">{{#each verses.film.lines}}<span>{{this}}</span> {{/each}}</blockquote>
+      <p class="epi__ref" data-verse-ref="film">{{verses.film.ref}}</p>
+    </div>{{/if}}
+    <div class="film__frame reveal" style="--d:1">
+      <div class="ph ph--film ph--photo film__poster">
+        <video id="film-video" playsinline preload="metadata" controls{{#if film.video.poster}} poster="{{film.video.poster}}"{{/if}} width="{{film.video.width}}" height="{{film.video.height}}" aria-label="두 사람의 사진 영상">
+          <source src="{{film.video.src}}" type="video/mp4">
+        </video>
+      </div>
+      <button type="button" class="film__play needs-js" id="film-play" aria-label="사진 영상 재생">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.2v17.6L20.5 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <p class="note film__note reveal">함께 걸어온 날들을 사진으로 엮었습니다.{{#if music}}<br>재생하면 소리가 나며, 배경음악은 잠시 멈춥니다.{{/if}}</p>
+  </section>
+  {{/if}}{{#if film.verseAlone}}<section class="sec interlude" aria-label="말씀">
+    <svg class="interlude__sprig botanical reveal" aria-hidden="true" focusable="false"><use href="#sprig"/></svg>
+    <div class="epi epi--lead reveal">
+      <blockquote class="epi__text quoted" data-verse="film">{{#each verses.film.lines}}<span>{{this}}</span> {{/each}}</blockquote>
+      <p class="epi__ref" data-verse-ref="film">{{verses.film.ref}}</p>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if gallery.rows}}<!-- =============================== 6. GALLERY =============================== -->
+  <section class="sec gallery" id="gallery">
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">Gallery</p>
+      <h2 class="title">사진첩</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="gal" id="gallery-grid">
+      {{#each gallery.rows}}<div class="gal__row reveal"{{#if style}} style="{{style}}"{{/if}}>
+        {{#each items}}<a class="ph ph--photo gal__item" href="{{href}}" style="flex-grow:{{grow}};aspect-ratio:{{width}}/{{height}}" data-index="{{index}}" data-width="{{width}}" data-height="{{height}}"><img src="{{thumb}}" srcset="{{srcset}}" sizes="{{sizes}}" width="{{width}}" height="{{height}}" alt="두 사람의 사진 {{number}}" loading="lazy" decoding="async"></a>{{/each}}
+      </div>
+      {{/each}}
+    </div>
+    <p class="note gallery__note reveal needs-js">사진을 누르면 크게 보실 수 있습니다.</p>
+  </section>
+  {{/if}}
+
+  <!-- =============================== 7. LOCATION =============================== -->
+  <section class="sec loc" id="location">
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">Location</p>
+      <h2 class="title">오시는 길</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="reveal">
+      <p class="loc__venue">{{#if venue.denomination}}<small>{{venue.denomination}}</small>{{/if}}<span id="venue-name">{{venue.name}}</span>{{#if venue.hall}} <span class="loc__hall">{{venue.hall}}</span>{{/if}}</p>
+      <div class="loc__addr">
+        <p id="addr">{{venue.address}}</p>
+        <div class="loc__acts">
+          <button type="button" class="btn btn--small needs-js" id="copy-addr" data-copy="{{venue.address}}" data-copied="주소가 복사되었습니다">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx=".8"/><path d="M10.5 3.5v-.2a.8.8 0 0 0-.8-.8H3.3a.8.8 0 0 0-.8.8v6.4a.8.8 0 0 0 .8.8h.2"/></svg>
+            주소 복사
+          </button>
+          {{#if venue.phone}}<a class="btn btn--small" id="venue-tel" href="{{venue.telHref}}" aria-label="전화 걸기 {{venue.phone}}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.6 2.5H3.7a1 1 0 0 0-1 1.1c.5 5 4.200 8.700 9.200 9.200a1 1 0 0 0 1.100-1v-1.900l-2.700-1.100-1.200 1.500a6.600 6.600 0 0 1-2.900-2.900l1.500-1.200z"/></svg>
+            <span class="num">{{venue.phone}}</span>
+          </a>{{/if}}
+        </div>
+      </div>
+    </div>
+
+    {{#if map}}<figure class="map reveal" style="--d:1">
+      <img src="{{map.src}}" width="{{map.width}}" height="{{map.height}}" alt="{{venue.name}} 약도" loading="lazy" decoding="async">
+      {{#if map.credit}}<figcaption class="map__credit">{{map.credit}}</figcaption>{{/if}}
+    </figure>{{/if}}
+
+    <div class="loc__apps reveal" style="--d:1">
+      <a class="btn" href="{{venue.naverUrl}}" target="_blank" rel="noopener noreferrer" data-app="naver">네이버지도</a>
+      <a class="btn" href="{{venue.kakaoUrl}}" target="_blank" rel="noopener noreferrer" data-app="kakao">카카오맵</a>
+      <a class="btn" href="{{venue.tmapUrl}}" data-app="tmap" data-missing="티맵 앱이 설치된 휴대전화에서 열립니다">티맵</a>
+    </div>
+
+    {{#if venue.hasGuide}}<dl class="guide reveal">
+      {{#each venue.guide}}<div class="guide__row"><dt>{{label}}</dt><dd>{{first}}{{#each rest}}<small>{{this}}</small>{{/each}}</dd></div>
+      {{/each}}
+    </dl>{{/if}}
+  </section>
+
+  <!-- =============================== 8. GIFT =============================== -->
+  <!-- Account numbers are never part of this file: the script reads them from /api/info. -->
+  <section class="sec gift" id="gift" hidden>
+    <div class="head reveal">
+      <p class="eyebrow" lang="en">With Gratitude</p>
+      <h2 class="title">마음 전하실 곳</h2>
+      <div class="orn" aria-hidden="true"><i></i></div>
+    </div>
+    <p class="lead gift__lead reveal" id="gift-lead">함께하지 못하시는 분들을 위해<br>조심스레 계좌번호를 안내해 드립니다.</p>
+    {{#each people}}<details class="acc plate reveal" data-side="{{side}}" hidden>
+      <summary><span>{{group}}<small lang="en">{{groupEn}}</small></span>
+        <svg class="acc__chev" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false"><path d="M2 5l5 5 5-5"/></svg>
+      </summary>
+      <ul class="acc__list"></ul>
+    </details>
+    {{/each}}
+  </section>
+
+  <div class="tail" aria-hidden="true"><svg class="tailpiece botanical reveal" focusable="false"><use href="#sprig"/></svg></div>
+</main>
+
+<!-- =============================== 9. CLOSING =============================== -->
+<footer class="sec closing" id="closing">
+  <svg class="closing__branch botanical reveal" aria-hidden="true" focusable="false"><use href="#branch"/></svg>
+  <blockquote class="closing__text quoted reveal" style="--d:1" data-verse="closing">{{#each verses.closing.lines}}<span>{{this}}</span> {{/each}}</blockquote>
+  <p class="closing__ref reveal" style="--d:2"><b data-verse-ref="closing">{{verses.closing.ref}}</b>{{#if verses.closing.refEn}}<span lang="en">{{verses.closing.refEn}}</span>{{/if}}</p>
+  <div class="closing__rule" aria-hidden="true"></div>
+  <p class="closing__thanks reveal">기도와 축복으로 함께해 주셔서<br>감사합니다.</p>
+  <div class="share reveal needs-js" style="--d:1">
+    <button type="button" class="btn" id="copy-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6.8 9.2a3 3 0 0 0 4.200 0l2.300-2.300a3 3 0 0 0-4.200-4.200l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.200 0L2.700 9.100a3 3 0 0 0 4.200 4.200l.9-.9"/></svg>
+      링크 복사
+    </button>
+    <button type="button" class="btn" id="share-btn" hidden>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 10V2M5 4.8L8 2l3 2.800M3 8.500v4.300a.7.7 0 0 0 .7.7h8.600a.7.7 0 0 0 .7-.7V8.500"/></svg>
+      공유하기
+    </button>
+  </div>
+  <div class="colophon reveal">
+    <p class="colophon__names">{{namesJoined}}</p>
+    <p class="colophon__date">{{event.numeric}}</p>
+    <p class="colophon__sdg" lang="la">Soli Deo Gloria</p>
+  </div>
+  {{#if credits}}<p class="credits">{{#each credits}}<span>{{this}}</span>{{/each}}</p>{{/if}}
+</footer>
+</div>
+
+{{#if gallery.rows}}<!-- full-screen photo viewer -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+  <div class="lb__stage" id="lb-stage">
+    <div class="lb__track" id="lb-track">
+      <div class="lb__slide"><img alt="" draggable="false"></div>
+      <div class="lb__slide"><img alt="" draggable="false"></div>
+      <div class="lb__slide"><img alt="" draggable="false"></div>
+    </div>
+  </div>
+  <button type="button" class="lb__btn lb__close" id="lb-close" aria-label="닫기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="lb__bar">
+    <button type="button" class="lb__btn lb__prev" id="lb-prev" aria-label="이전 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg>
+    </button>
+    <p class="lb__count" id="lb-count" aria-live="polite"></p>
+    <button type="button" class="lb__btn lb__next" id="lb-next" aria-label="다음 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.500 6.500"/></svg>
+    </button>
+  </div>
+</div>
+{{/if}}
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- rows cloned by the script; their text is always set with textContent -->
+<template id="tpl-account">
+  <li class="acc__row">
+    <div class="acc__info">
+      <p class="acc__who"><span class="acc__role"></span><b class="acc__holder"></b></p>
+      <p class="acc__num"><span class="acc__bank"></span><span class="acc__no"></span></p>
+    </div>
+    <button type="button" class="btn btn--small acc__copy">복사</button>
+  </li>
+</template>
+<template id="tpl-contact">
+  <li class="contacts__row">
+    <p class="contacts__who"><span class="contacts__role"></span><b class="contacts__name"></b></p>
+    <span class="contacts__acts">
+      <a class="iconbtn" data-act="tel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.6 2.5H3.7a1 1 0 0 0-1 1.1c.5 5 4.200 8.700 9.200 9.200a1 1 0 0 0 1.100-1v-1.900l-2.700-1.100-1.200 1.500a6.600 6.600 0 0 1-2.900-2.900l1.500-1.200z"/></svg>
+      </a>
+      <a class="iconbtn" data-act="sms">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v8h-6.200L4.500 13.800v-2.300h-2z"/><path d="M5.2 6.3h5.600M5.2 8.6h3.600" stroke-linecap="round"/></svg>
+      </a>
+    </span>
+  </li>
+</template>
+</body>
+</html>

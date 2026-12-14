@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3EEE2">
+<title>청첩장 정보 입력</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/admin.css">
+<script src="/assets/js/admin.js" defer></script>
+</head>
+<body>
+<main class="sheet">
+
+  <header class="masthead">
+    <p class="eyebrow" aria-hidden="true">Private</p>
+    <h1 class="title">청첩장 정보 입력</h1>
+    <div class="orn" aria-hidden="true"><i></i></div>
+    <p class="lead">
+      <span>계좌번호·연락처·배경음악을 적는 곳입니다.</span>
+      <span>‘저장’을 누르면 청첩장에 바로 반영됩니다.</span>
+    </p>
+  </header>
+
+  <noscript>
+    <p class="alert">이 화면은 자바스크립트를 켜야 사용할 수 있습니다.</p>
+  </noscript>
+
+  <!-- checking the key / loading -->
+  <section class="view view--center" id="view-loading" aria-live="polite">
+    <p class="note">확인하고 있습니다…</p>
+  </section>
+
+  <!-- no key, or the key was refused -->
+  <section class="view" id="view-key" hidden>
+    <form class="panel" id="key-form" novalidate autocomplete="off">
+      <h2 class="panel__title">두 분만 들어오실 수 있습니다</h2>
+      <p class="note">전해 드린 관리용 링크를 열면 바로 들어오실 수 있습니다. 링크가 없을 때에는 아래에 열쇠를 직접 넣어 주세요.</p>
+      <p class="alert" id="key-message" role="alert" hidden></p>
+      <div class="stack">
+        <label class="stack__label" for="key-input">관리용 열쇠</label>
+        <input class="input" id="key-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="400">
+      </div>
+      <button class="btn btn--ink btn--block" id="key-submit" type="submit">들어가기</button>
+    </form>
+  </section>
+
+  <!-- could not reach the server -->
+  <section class="view" id="view-offline" hidden>
+    <div class="panel">
+      <h2 class="panel__title">연결하지 못했습니다</h2>
+      <p class="note" id="offline-text">인터넷 연결을 확인하신 뒤 다시 시도해 주세요.</p>
+      <button class="btn btn--ink btn--block" id="retry" type="button">다시 시도</button>
+      <button class="linkbtn" id="offline-rekey" type="button">열쇠 다시 입력하기</button>
+    </div>
+  </section>
+
+  <!-- the form -->
+  <form class="view form" id="view-form" novalidate autocomplete="off" hidden>
+    <p class="savedat" id="saved-at"></p>
+
+    <div class="summary" id="summary" role="alert" tabindex="-1" hidden>
+      <h2 class="summary__title">저장하지 못했습니다</h2>
+      <p class="summary__text" id="summary-text"></p>
+      <ul class="summary__list" id="summary-list"></ul>
+    </div>
+
+    <fieldset class="fields" id="fields">
+      <legend class="sr-only">청첩장에 들어갈 정보</legend>
+
+      <section class="sec" aria-labelledby="h-accounts">
+        <header class="sec__head">
+          <span class="sec__no" aria-hidden="true">1</span>
+          <h2 class="sec__title" id="h-accounts">마음 전하실 곳 <span class="sec__dash" aria-hidden="true">—</span> 계좌번호</h2>
+        </header>
+        <p class="note">비워 둔 줄은 청첩장에 나오지 않습니다. 계좌번호는 숫자만 적으셔도 되고 ‘-’를 넣으셔도 됩니다.</p>
+        <div id="accounts"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="h-contacts">
+        <header class="sec__head">
+          <span class="sec__no" aria-hidden="true">2</span>
+          <h2 class="sec__title" id="h-contacts">연락처 <small>(선택)</small></h2>
+        </header>
+        <p class="note">넣지 않으셔도 됩니다. 전화번호를 적은 분만 청첩장에 표시됩니다.</p>
+        <div id="contacts"></div>
+      </section>
+
+      <section class="sec" id="sec-music" aria-labelledby="h-music" hidden>
+        <header class="sec__head">
+          <span class="sec__no" aria-hidden="true">3</span>
+          <h2 class="sec__title" id="h-music">배경음악</h2>
+        </header>
+        <p class="note">오른쪽 단추로 미리 들어 보시고, 청첩장에 흐를 곡을 하나 골라 주세요.</p>
+        <p class="hint" id="music-note" role="status" hidden></p>
+        <ul class="tracks" id="tracks"></ul>
+      </section>
+
+      <footer class="foot">
+        <p class="note">이 화면의 주소는 두 분만 알고 계셔야 합니다. 함께 쓰는 기기에서는 마친 뒤 로그아웃해 주세요.</p>
+        <button class="linkbtn" id="logout" type="button">이 기기에서 로그아웃</button>
+      </footer>
+    </fieldset>
+
+    <div class="savebar" id="savebar">
+      <p class="savebar__msg" id="save-msg" role="status" aria-live="polite" hidden></p>
+      <div class="savebar__actions">
+        <a class="btn savebar__link" id="view-link" href="/" target="_blank" rel="noopener noreferrer" hidden>청첩장에서 확인하기</a>
+        <button class="btn btn--ink savebar__save" id="save" type="button">저장</button>
+      </div>
+    </div>
+  </form>
+
+  <audio id="preview" preload="none"></audio>
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# personal content never goes into the repository
+private/
+wrangler.toml
+dist/
+# large or generated
+.cache/
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+test-results/
+.dev.vars
+out/
